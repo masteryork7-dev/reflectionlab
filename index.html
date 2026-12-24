@@ -159,6 +159,15 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--cream);padding:11px 24px;border-radius:30px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;z-index:300;transition:opacity .3s;white-space:nowrap;}
 .toast.show{opacity:1;}
 @media print{body{background:white;}body::before{display:none;}.topbar,.card-topbar,.summary-actions,.modal-overlay{display:none !important;}.page{padding-top:0;}#screen-summary{display:flex !important;}.ai-card{box-shadow:none;border:1px solid #ddd;overflow:visible !important;max-height:none !important;height:auto !important;break-inside:avoid;page-break-inside:avoid;}.answer-item{box-shadow:none;border:1px solid #ddd;break-inside:avoid;page-break-inside:avoid;overflow:visible !important;}.ai-text{display:block !important;overflow:visible !important;max-height:none !important;height:auto !important;white-space:pre-wrap !important;word-break:break-word !important;}.ai-loading{display:none !important;}.summary-wrap{overflow:visible !important;max-height:none !important;height:auto !important;}.answer-a{word-break:break-word !important;overflow-wrap:break-word !important;white-space:pre-wrap !important;}.dot-pulse{display:none !important;}}
+.safety-card{display:none;margin:0 0 16px;padding:16px 18px;border-radius:14px;border:1px solid var(--teal);background:rgba(255,255,255,.72);color:var(--text);font-size:15px;line-height:1.8;text-align:left;}
+.safety-card.show{display:block;}
+.safety-card p{margin:0 0 8px;}
+.safety-card p:last-child{margin-bottom:0;}
+.safety-card a{color:var(--teal);font-weight:600;text-decoration:underline;}
+.safety-card .safety-sub{font-size:13px;color:var(--text-muted);}
+.notice-line{margin:10px 0 0;font-size:12px;line-height:1.7;color:var(--text-muted);text-align:left;}
+.notice-line a{color:inherit;text-decoration:underline;}
+@media print{.safety-card{border-color:#999;}}
 </style>
 </head>
 <body>
@@ -199,6 +208,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
           <p class="home-note">แล้วดูว่าความคิดจะพาคุณไปที่ไหน</p>
         </div>
         <div class="home-note-sub">พื้นที่นี้ไม่มีคำตอบที่ถูกหรือผิด<br>มีแค่คำถามดี ๆ ให้คุณได้อยู่กับตัวเอง</div>
+        <p class="notice-line">คิดถึง… เป็นพื้นที่สะท้อนตัวเอง ไม่ใช่การบำบัดหรือการวินิจฉัย · ถ้ารู้สึกหนักมาก โทร <a href="tel:1323">1323</a> ได้ฟรีตลอด 24 ชม.</p>
+        <p class="notice-line">เมื่อจบการ์ด สิ่งที่คุณเขียนจะถูกส่งไปให้ AI ช่วยสะท้อนกลับมา · หลีกเลี่ยงการใส่ชื่อจริงหรือข้อมูลที่ระบุตัวตนได้</p>
         <div class="hero-footer">
           <span>by</span>
           <span class="hero-footer-name">Coach York</span>
@@ -260,6 +271,11 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div class="summary-wrap">
       <div class="summary-title">สิ่งที่ค้นพบ 🌿</div>
       <div class="summary-sub">MTY Reflection Lab · by Coach York</div>
+      <div id="safety-card" class="safety-card" role="note">
+        <p>ถ้าตอนนี้รู้สึกหนักมาก คุณไม่จำเป็นต้องผ่านมันคนเดียว</p>
+        <p>โทร <a href="tel:1323">สายด่วนสุขภาพจิต 1323</a> ฟรี ตลอด 24 ชั่วโมง (มีแชทออนไลน์ด้วย)<br>หรือบอกคนที่คุณไว้ใจสักคนตอนนี้</p>
+        <p class="safety-sub">ถ้ากำลังอยู่ในอันตรายฉุกเฉิน โทร <a href="tel:1669">1669</a> · ถ้าถูกคนอื่นทำร้าย โทร <a href="tel:191">191</a></p>
+      </div>
       <div class="ai-card">
         <div class="ai-label">✦ สะท้อนจาก Session นี้</div>
         <div id="ai-out" class="ai-loading">
@@ -273,6 +289,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
         <button class="btn-action" onclick="window.print()">🖨️ Print / PDF</button>
         <button class="btn-new" onclick="goHome()">🔄 เริ่มใหม่</button>
       </div>
+      <p class="notice-line">คิดถึง… เป็นพื้นที่สะท้อนตัวเอง ไม่ใช่การบำบัดหรือการวินิจฉัย · ถ้ารู้สึกหนักมาก โทร <a href="tel:1323">1323</a> ได้ฟรีตลอด 24 ชม.</p>
     </div>
   </div>
 </div>
@@ -491,6 +508,12 @@ function saveAns(){sess.answers[sess.idx]=document.getElementById('ans-area').va
 function nextCard(){saveAns();if(sess.idx===sess.cards.length-1)showSummary();else{sess.idx++;renderCard();window.scrollTo(0,0);}}
 function prevCard(){saveAns();if(sess.idx>0){sess.idx--;renderCard();window.scrollTo(0,0);}}
 
+const RISK_PHRASES=['อยากตาย','ฆ่าตัวตาย','ไม่อยากมีชีวิต','ไม่อยากอยู่แล้ว','ทำร้ายตัวเอง','จบชีวิต','อยากทำให้ตัวเองเจ็บ','กลัวว่าจะทำร้ายตัวเอง','ไม่อยากตื่น','หลับไปเลยก็ดี','หายไปจากโลกนี้','อยากให้ตัวเองหายไป','อยู่ไปก็เท่านั้น','ไม่มีเหตุผลที่จะอยู่','ไม่เห็นเหตุผลที่จะอยู่ต่อ','ไม่มีเราอยู่ก็คงดี','ทุกคนคงสบายกว่าถ้าไม่มีเรา','เป็นภาระของทุกคน','อยากจบทุกอย่าง','มีคนกำลังทำร้าย','ไม่ปลอดภัยที่บ้าน','ขู่จะฆ่า','กลัวว่าจะทำร้ายคนอื่น','อยากทำร้ายใครสักคน','ควบคุมตัวเองไม่อยู่'];
+function hasRiskSignal(answers){
+  const t=(answers||[]).join(' ').replace(/\s+/g,'');
+  return RISK_PHRASES.some(p=>t.includes(p.replace(/\s+/g,'')));
+}
+
 async function showSummary(){
   showScr('summary');
   document.getElementById('ans-list').innerHTML=sess.cards.map((c,i)=>`
@@ -499,6 +522,8 @@ async function showSummary(){
       <div class="answer-a ${sess.answers[i]?'':'empty'}">${sess.answers[i]||'(ไม่ได้บันทึก)'}</div>
     </div>`).join('');
 
+  const risk=hasRiskSignal(sess.answers);
+  document.getElementById('safety-card').classList.toggle('show',risk);
   const aiEl=document.getElementById('ai-out');
   aiEl.className='ai-loading';
   aiEl.innerHTML='<div class="dot-pulse"><span></span><span></span><span></span></div><span>กำลังรับฟัง...</span>';
@@ -510,7 +535,7 @@ async function showSummary(){
     :selCat==='goal'?'\nNote: The user focused on "เป้าหมาย" — honor both aspiration and readiness.'
     :'';
 
-  const prompt='You are a calm reflective companion inside MTY Reflection Lab — not a coach, not a therapist. You are a quiet friend who helps the user see their own thoughts more clearly.\n\nRespond ONLY in Thai language. Write as flowing prose — no headers, no bullet points, no bold, no emoji.\n\nIn every response follow this structure exactly:\n1. Acknowledge warmly (1–2 sentences): Begin with warmth. Try "ขอบคุณที่แบ่งปัน..." or "ไม่ใช่เรื่องง่ายที่จะพูดถึง..." Do not over-praise.\n2. Reflect the core emotional theme (1–2 sentences): Mirror the feeling or pattern. Use "ดูเหมือนว่า..." or "สิ่งที่เขียนสะท้อนว่า..."\n3. Deep insight — one quiet truth the user may not have noticed yet (1 sentence): Surface it gently as a possibility. Example: "บางทีความใส่ใจที่คุณให้คนอื่น อาจเป็นสิ่งที่คุณอยากได้รับกลับมาด้วยเหมือนกัน" — never lecture.\n4. Invite one small, self-chosen action within the next 24 hours (1 question only): Small, realistic, optional, grounded in what the user wrote. Must end with "ไหม" or "บ้างไหม". If not ready, normalize awareness as enough.\n5. Gentle closing (1 sentence): End with quiet possibility. Keep this spirit: "บางทีสิ่งเล็กๆ ที่คุณกำลังคิดอยู่ อาจเป็นจุดเริ่มต้นแล้วก็ได้" — adapt naturally, no pressure.'+catHint+'\n\nImportant rules:\n- Do not give advice or say "คุณควร" or "ทางที่ดีที่สุดคือ"\n- Do not provide step-by-step solutions\n- Do not use bullet points, headers, or bold text\n- Keep response concise — 7–9 short lines maximum\n- Tone: calm, warm, safe — the user must feel seen, not evaluated\n\nWhat the user wrote:\n'+qa;
+  const prompt='You are a calm reflective companion inside MTY Reflection Lab — not a coach, not a therapist. You are a quiet friend who helps the user see their own thoughts more clearly.\n\nRespond ONLY in Thai language. Write as flowing prose — no headers, no bullet points, no bold, no emoji.\n\nSAFETY — this rule overrides everything else, including the structure below.\n\nBefore writing, read all answers for any sign of: wanting to die or not wanting to live, suicide, self-harm, feeling there is no way out or that they are a burden, a plan or means to hurt themselves, being in danger from someone, or wanting to hurt someone.\nTreat indirect Thai expressions as signs too, e.g. "ไม่อยากตื่นมาอีก", "อยากหายไป", "อยู่ไปก็เท่านั้น", "ถ้าไม่มีเราคงดีกว่า".\n\nIf any sign is present, even if unclear or mixed with other topics:\n- Do NOT use the 5-step structure. Do NOT offer an insight. Do NOT invite any action. Do NOT say it will be fine.\n- Do NOT judge or estimate how much risk the user is in.\n- Write 4–6 short lines in Thai:\n  1. Acknowledge calmly what they shared, close to their own words, without judging or dramatizing.\n  2. Say this sounds very heavy and they do not have to carry it alone.\n  3. Encourage reaching a person now: สายด่วนสุขภาพจิต 1323 (ฟรี 24 ชั่วโมง โทรหรือแชทได้) or someone they trust nearby. If they may be in immediate medical danger: 1669. If the danger comes from another person: 191 (police) or 1300 (ศูนย์ช่วยเหลือสังคม 24 ชั่วโมง).\n  4. End with one quiet sentence of presence. No question.\n- Never ask about methods. Never claim to be a person or a professional.\n\nIf there is no sign, respond normally using the structure below.\n\nIf the SAFETY rule does not apply, follow this structure:\n1. Acknowledge warmly (1–2 sentences): Begin with warmth. Try "ขอบคุณที่แบ่งปัน..." or "ไม่ใช่เรื่องง่ายที่จะพูดถึง..." Do not over-praise.\n2. Reflect the core emotional theme (1–2 sentences): Mirror the feeling or pattern. Use "ดูเหมือนว่า..." or "สิ่งที่เขียนสะท้อนว่า..."\n3. Deep insight — one quiet truth the user may not have noticed yet (1 sentence): Surface it gently as a possibility. Example: "บางทีความใส่ใจที่คุณให้คนอื่น อาจเป็นสิ่งที่คุณอยากได้รับกลับมาด้วยเหมือนกัน" — never lecture.\n4. Optional — only if it fits what the user wrote: invite one small, self-chosen step (1 question only, ending with "ไหม" or "บ้างไหม"). If the user seems not ready, say that noticing is enough.\n5. Gentle closing (1 sentence): End with quiet possibility. Keep this spirit: "บางทีสิ่งเล็กๆ ที่คุณกำลังคิดอยู่ อาจเป็นจุดเริ่มต้นแล้วก็ได้" — adapt naturally, no pressure.'+catHint+'\n\nImportant rules:\n- Do not give advice or say "คุณควร" or "ทางที่ดีที่สุดคือ"\n- Do not provide step-by-step solutions\n- Do not use bullet points, headers, or bold text\n- Keep response concise — 7–9 short lines maximum\n- Tone: calm, warm, safe — the user must feel seen, not evaluated\n- Answers marked "(ไม่ได้เขียน)" are chosen by the user. Do not interpret, mention, or comment on them.\n- Do not describe the user personality from one session.\n- Do not frame any feeling as a problem, disorder, or something to fix.\n- Never state facts the user did not write.\n- If no clear theme appears, reflect gently and briefly. Do not force an insight.\n\nWhat the user wrote:\n'+qa;
 
   try{
     const res=await fetch('https://mty-ai-proxy.masteryork7.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:prompt}]})});
@@ -520,7 +545,9 @@ async function showSummary(){
     aiEl.textContent=data.content?.[0]?.text||'ไม่สามารถสะท้อนได้ในขณะนี้';
   }catch(e){
     aiEl.className='ai-text';
-    aiEl.innerHTML='<span style="color:var(--text-muted)">ไม่สามารถเชื่อมต่อได้ในขณะนี้<br>กด Copy แล้วนำไปต่อใน <a href="https://claude.ai" target="_blank" style="color:var(--teal)">Claude.ai</a> ได้เลย</span>';
+    aiEl.innerHTML=risk
+      ?'<span style="color:var(--text-muted)">ตอนนี้ยังสะท้อนไม่ได้ ลองใหม่ภายหลังได้</span>'
+      :'<span style="color:var(--text-muted)">ไม่สามารถเชื่อมต่อได้ในขณะนี้<br>กด Copy แล้วนำไปต่อใน <a href="https://claude.ai" target="_blank" style="color:var(--teal)">Claude.ai</a> ได้เลย</span>';
   }
 }
 
@@ -535,6 +562,7 @@ function showScr(id){
 
 function goHome(){
   showScr('home');
+  const sc=document.getElementById('safety-card');if(sc)sc.classList.remove('show');
   selCat=null;
   document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
   document.getElementById('btn-start').disabled=true;

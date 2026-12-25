@@ -561,7 +561,7 @@ async function showSummary(){
     if(!res.ok)throw new Error(res.status);
     const data=await res.json();
     aiEl.className='ai-text';
-    aiEl.textContent=data.content?.[0]?.text||'ไม่สามารถสะท้อนได้ในขณะนี้';
+    aiEl.textContent=(Array.isArray(data.content)?data.content.filter(b=>b.type==='text').map(b=>b.text).join('\n').trim():'')||'ไม่สามารถสะท้อนได้ในขณะนี้';
   }catch(e){
     aiEl.className='ai-text';
     aiEl.innerHTML=risk

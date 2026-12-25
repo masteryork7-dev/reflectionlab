@@ -168,6 +168,9 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .notice-line{margin:10px 0 0;font-size:13.5px;line-height:1.8;color:#6B5F57;text-align:left;}
 .notice-line a{color:inherit;text-decoration:underline;font-weight:700;}
 @media print{.safety-card{border-color:#999;}}
+.inline-safety{display:none;margin-top:10px;padding:10px 14px;border-radius:12px;border:1px solid var(--teal);background:rgba(255,255,255,.8);font-size:13.5px;line-height:1.7;color:#6B5F57;}
+.inline-safety.show{display:block;}
+.inline-safety a{color:var(--teal);font-weight:700;text-decoration:underline;}
 .card-arena .answer-area,.card-arena #btn-next{transition:opacity .6s ease,visibility .6s ease;}
 .card-arena:not(.revealed) .answer-area,.card-arena:not(.revealed) #btn-next{opacity:0;visibility:hidden;}
 @media (max-width:600px){
@@ -266,6 +269,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
       <div class="answer-area">
         <div class="answer-label">🌿 บันทึกสิ่งที่เกิดขึ้นในใจ</div>
         <textarea class="answer-textarea" id="ans-area" placeholder="ไม่มีคำตอบที่ถูกหรือผิด เขียนได้ตามที่รู้สึก..."></textarea>
+        <div id="inline-safety" class="inline-safety" role="note">ถ้าตอนนี้รู้สึกหนักมาก คุณไม่จำเป็นต้องผ่านมันคนเดียว · โทร <a href="tel:1323">สายด่วนสุขภาพจิต 1323</a> ฟรี 24 ชม. หรือบอกคนที่คุณไว้ใจ · อันตรายฉุกเฉิน โทร <a href="tel:1669">1669</a></div>
       </div>
       <div class="card-nav">
         <button class="btn-secondary" id="btn-prev-card" onclick="prevCard()" style="display:none">← ก่อนหน้า</button>
@@ -489,6 +493,7 @@ iconEl.style.letterSpacing='0.1em';
   document.getElementById('back-bg').style.backgroundImage=backImg?`url(${backImg})`:'none';
 
   document.getElementById('ans-area').value=sess.answers[idx]||'';
+  updateInlineSafety();
   if(!sess.opened)sess.opened=[];
   const isOpen=!!sess.opened[idx];
   document.getElementById('card-arena').classList.toggle('revealed',isOpen);
@@ -523,6 +528,12 @@ function flipCard(){
     document.getElementById('card-arena').classList.add('revealed');
   }
 }
+let _isT=null;
+function updateInlineSafety(){
+  const el=document.getElementById('inline-safety');if(!el)return;
+  el.classList.toggle('show',hasRiskSignal([document.getElementById('ans-area').value]));
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='ans-area'){clearTimeout(_isT);_isT=setTimeout(updateInlineSafety,600);}});
 function saveAns(){sess.answers[sess.idx]=document.getElementById('ans-area').value;}
 function nextCard(){saveAns();if(sess.idx===sess.cards.length-1)showSummary();else{sess.idx++;renderCard();window.scrollTo(0,0);}}
 function prevCard(){saveAns();if(sess.idx>0){sess.idx--;renderCard();window.scrollTo(0,0);}}

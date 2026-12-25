@@ -168,6 +168,14 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .notice-line{margin:10px 0 0;font-size:13.5px;line-height:1.8;color:#6B5F57;text-align:left;}
 .notice-line a{color:inherit;text-decoration:underline;font-weight:700;}
 @media print{.safety-card{border-color:#999;}}
+.card-arena .answer-area,.card-arena #btn-next{transition:opacity .6s ease,visibility .6s ease;}
+.card-arena:not(.revealed) .answer-area,.card-arena:not(.revealed) #btn-next{opacity:0;visibility:hidden;}
+@media (max-width:600px){
+  .card-topbar{padding:10px 20px;}
+  .card-arena{padding:14px 20px 28px;gap:14px;}
+  .flip-container,.card-face{width:min(340px,calc(100vw - 40px));height:clamp(280px,calc(100vh - 355px),380px);height:clamp(280px,calc(100svh - 355px),380px);}
+  .answer-textarea{min-height:88px;}
+}
 </style>
 </head>
 <body>
@@ -202,7 +210,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
           <button class="pill" onclick="selectCat('goal',this)">เป้าหมาย</button>
           <button class="pill" onclick="selectCat('all',this)">ทุกหมวด</button>
         </div>
-        <button class="btn-start" id="btn-start" onclick="startSession()" disabled>มานั่งก่อน</button>
+        <button class="btn-start" id="btn-start" onclick="startSession()" disabled>เลือกเรื่องที่อยากคิดถึงก่อน</button>
         <div class="home-note-wrap">
           <p class="home-note">ตอบตามที่รู้สึก</p>
           <p class="home-note">แล้วดูว่าความคิดจะพาคุณไปที่ไหน</p>
@@ -232,7 +240,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
       </div>
       <div style="width:90px"></div>
     </div>
-    <div class="card-arena">
+    <div class="card-arena" id="card-arena">
       <div class="flip-container" id="flip-wrap" onclick="flipCard()">
         <div class="flip-inner">
           <div class="card-face card-front">
@@ -481,6 +489,9 @@ iconEl.style.letterSpacing='0.1em';
   document.getElementById('back-bg').style.backgroundImage=backImg?`url(${backImg})`:'none';
 
   document.getElementById('ans-area').value=sess.answers[idx]||'';
+  if(!sess.opened)sess.opened=[];
+  const isOpen=!!sess.opened[idx];
+  document.getElementById('card-arena').classList.toggle('revealed',isOpen);
   document.getElementById('btn-prev-card').style.display=idx===0?'none':'';
   document.getElementById('btn-next').textContent=idx===cards.length-1?'ดูสิ่งที่ค้นพบ ✨':'ถัดไป →';
   // Fix flicker: immediately hide card-back, fade out whole wrap, then reset
@@ -492,7 +503,7 @@ iconEl.style.letterSpacing='0.1em';
   fw.style.transition = 'none';
   fw.style.opacity = '0';
   setTimeout(()=>{
-    fw.classList.remove('flipped');
+    fw.classList.toggle('flipped',isOpen);
     cardBack.style.transition = '';
     cardBack.style.visibility = '';
     cardBack.style.opacity = '';
@@ -503,7 +514,15 @@ iconEl.style.letterSpacing='0.1em';
   }, 60);
 }
 
-function flipCard(){document.getElementById('flip-wrap').classList.toggle('flipped');}
+function flipCard(){
+  const fw=document.getElementById('flip-wrap');
+  fw.classList.toggle('flipped');
+  if(fw.classList.contains('flipped')&&sess&&sess.cards&&sess.cards.length){
+    if(!sess.opened)sess.opened=[];
+    sess.opened[sess.idx]=true;
+    document.getElementById('card-arena').classList.add('revealed');
+  }
+}
 function saveAns(){sess.answers[sess.idx]=document.getElementById('ans-area').value;}
 function nextCard(){saveAns();if(sess.idx===sess.cards.length-1)showSummary();else{sess.idx++;renderCard();window.scrollTo(0,0);}}
 function prevCard(){saveAns();if(sess.idx>0){sess.idx--;renderCard();window.scrollTo(0,0);}}
@@ -565,7 +584,7 @@ function goHome(){
   const sc=document.getElementById('safety-card');if(sc)sc.classList.remove('show');
   selCat=null;
   document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
-  document.getElementById('btn-start').disabled=true;
+  const bs=document.getElementById('btn-start');bs.disabled=true;bs.classList.remove('ready');bs.textContent='เลือกเรื่องที่อยากคิดถึงก่อน';
 }
 
 function copyAll(){
